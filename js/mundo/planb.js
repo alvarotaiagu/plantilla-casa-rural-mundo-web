@@ -54,6 +54,13 @@ export function iniciarPlanB({ version }) {
     pintar();
   }).catch(() => { /* sin horizonte: queda el degradado del CSS */ });
 
+  let bloques;
+  const detrasDeTexto = el => {
+    const k = el.getBoundingClientRect();
+    bloques ||= [...document.querySelectorAll('.bloque-texto')];
+    return bloques.some(b => { const r = b.getBoundingClientRect(); return k.right > r.left && k.left < r.right && k.bottom > r.top && k.top < r.bottom; });
+  };
+
   function pintar() {
     // se pinta hasta que el 3D enseña su primer fotograma (no basta con que haya cargado)
     if (!listo || caja.parentElement.classList.contains('con-3d')) return;
@@ -70,7 +77,8 @@ export function iniciarPlanB({ version }) {
     const xs = xAz(so.az), ys = yAng(so.alt);
     solEl.setAttribute('cx', xs.toFixed(1)); solEl.setAttribute('cy', ys.toFixed(1));
     brilloEl.setAttribute('cx', xs.toFixed(1)); brilloEl.setAttribute('cy', ys.toFixed(1));
-    solEl.style.opacity = so.alt > -1 ? 1 : 0;
+    // el sol va donde está de verdad; si cae detrás de un bloque de texto, se atenúa para no ensuciar la lectura
+    solEl.style.opacity = so.alt > -1 ? (detrasDeTexto(solEl) ? .3 : 1) : 0;
     brilloEl.style.opacity = Math.min(1, Math.max(0, (so.alt + 8) / 10));
     lunaEl.setAttribute('cx', xAz(lu.az).toFixed(1)); lunaEl.setAttribute('cy', yAng(lu.alt).toFixed(1));
     lunaEl.style.opacity = lu.alt > 0 ? Math.min(1, L.noche * 1.3) * (.35 + .65 * lu.fraccion) : 0;
@@ -97,5 +105,6 @@ export function iniciarPlanB({ version }) {
   addEventListener('corga:estacion', e => { estacion = e.detail.estacion; pintar(); });
   addEventListener('corga:sin-3d', () => pintar());
   addEventListener('corga:densidad', () => pintar());
+  addEventListener('resize', () => pintar());   // los bloques de texto cambian de sitio: el sol atenuado se recalcula
   return { pintar };
 }

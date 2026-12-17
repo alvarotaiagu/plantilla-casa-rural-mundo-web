@@ -6,7 +6,7 @@
    El plan B se pinta siempre primero: es también el póster del 3D.
    Si el 3D falla en cualquier punto, se queda el plan B (clase sin-3d).
    ------------------------------------------------------------------ */
-import { iniciarPlanB } from './planb.js';
+import { iniciarPlanB } from './planb.js?v=3';
 import { rotulo, diaDe, horasDe, hhmm, ESTACION_HOY } from './sol.js';
 
 const VERSION = '9';

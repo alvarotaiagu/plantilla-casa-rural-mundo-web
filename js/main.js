@@ -64,6 +64,7 @@
     return puntos[puntos.length - 1].k;
   }
   const hojas = $$('.hoja-dentro, .motor');   // el papel: las dos hojas y la tarjeta de reservas
+  const hojasPapel = $$('.hoja-borde, .hoja-dentro, .motor'), cabecera = $('#cabecera');   // el papel que puede pasar bajo la cabecera
   function recorrido(forzar) {
     const s = sDe(scrollY);
     if (forzar || Math.abs(s - sActual) > 1e-4) {
@@ -77,7 +78,19 @@
       return (r.top < 140 && r.bottom > 60) || (r.top < altoVista && r.bottom > altoVista - 90);
     });
     raiz.dataset.zona = enHoja ? 'hoja' : 'mundo';
-    $('#cabecera').classList.toggle('fija', scrollY > 40);
+    // la cabecera, oscura y con blur, quedaba gris sucio con el crema detrás. Con una hoja de lado a lado bajo su
+    // centro se vuelve de papel; si el papel solo asoma (el borde, la hoja de servicios a un lado, la tarjeta de
+    // reservas), se hace más opaca para que no se mezcle.
+    const alto = cabecera.offsetHeight, medio = alto / 2, ancho = innerWidth;
+    let estado = 'cielo';
+    for (const h of hojasPapel) {
+      const r = h.getBoundingClientRect();
+      if (r.top >= alto || r.bottom <= 0) continue;
+      if (r.top < medio && r.bottom > medio && r.left <= ancho * .05 && r.right >= ancho * .95) { estado = 'papel'; break; }
+      estado = 'borde';
+    }
+    raiz.dataset.cabecera = estado;
+    cabecera.classList.toggle('fija', scrollY > 40);
   }
   let pendiente = false;
   addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(() => { pendiente = false; recorrido(false); }); } }, { passive: true });

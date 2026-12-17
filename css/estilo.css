@@ -112,9 +112,14 @@ html.ficticio [data-dato="direccion"]::after, html.ficticio .precio-ficticio::af
   position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 4.25rem;
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   padding: 0 var(--margen); color: var(--claro);
-  transition: background-color .35s, box-shadow .35s;
+  transition: background-color .35s, box-shadow .35s, color .35s;
 }
 .cabecera.fija { background: rgb(16 21 26 / .55); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 1px 0 rgb(255 255 255 / .06); }
+/* sobre una hoja de papel, la cabecera también es de papel: oscura y con blur quedaba gris sucio sobre el crema.
+   Con el menú del móvil abierto, no: su panel es oscuro y hereda el color de la cabecera. */
+html[data-cabecera="papel"] .cabecera.fija:not(:has(.menu.abierto)) { background: rgb(243 238 228 / .92); color: var(--tinta); box-shadow: 0 1px 0 var(--linea); }
+html[data-cabecera="papel"] .cabecera.fija:not(:has(.menu.abierto)) .menu-boton { background: rgb(29 32 35 / .07); }
+html[data-cabecera="borde"] .cabecera.fija { background: rgb(16 21 26 / .9); }
 .marca { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
 .marca-nombre { font: 400 1.45rem/1 var(--f-titular); letter-spacing: .005em; }
 .menu ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: clamp(.8rem, 2vw, 1.8rem); }
@@ -225,9 +230,9 @@ main { position: relative; z-index: 2; overflow-x: clip; }   /* clip, no hidden:
 .parada--casa .bloque-texto { margin-right: auto; }
 .parada--entorno .bloque-texto { margin-left: auto; max-width: 31rem; }
 .cifras-linea { display: flex; flex-wrap: wrap; gap: 1.4rem 2.2rem; margin: 1.6rem 0 0; }
-.cifras-linea div { display: grid; }
+.cifras-linea div { display: grid; row-gap: .3rem; }
 .cifras-linea dt { order: 2; font: 400 .7rem/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--claro-suave); }
-.cifras-linea dd { margin: 0; font: 400 2.4rem/1 var(--f-titular); }
+.cifras-linea dd { margin: 0; font: 400 2.4rem/1 var(--f-titular); font-variant-numeric: lining-nums; }
 .casa-fachada { margin-top: 1.8rem; color: var(--claro); }
 .fachada-svg { width: 100%; max-width: 26rem; height: auto; }
 .fachada-trazo path { stroke-dasharray: 1; stroke-dashoffset: 0; opacity: calc(var(--trazo, 0)); transition: opacity .6s; }
@@ -242,7 +247,7 @@ main { position: relative; z-index: 2; overflow-x: clip; }   /* clip, no hidden:
 }
 .estaciones button[aria-pressed="true"] { background: var(--claro); color: var(--tinta); border-color: var(--claro); }
 .estacion-texto { min-height: 4.8em; }
-.nota-mundo { font-size: .85rem; }
+.nota-mundo { font-size: .85rem; margin-top: 1rem; }   /* en el móvil el texto de la estación ocupa tres líneas y la nota quedaba pegada */
 .cerca { list-style: none; margin: 1rem 0 .5rem; padding: 0; border-top: 1px solid rgb(246 241 231 / .22); }
 .cerca li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid rgb(246 241 231 / .22); font-size: .95rem; }
 .cerca-cuanto { font: 400 .82rem/1.6 var(--f-mono); white-space: nowrap; color: var(--claro-suave); }
@@ -291,10 +296,10 @@ html.con-movimiento .foto.abierta img { transform: none; }
 .parada--servicios { padding-top: 70svh; }
 .hoja--lado .hoja-dentro { max-width: 46rem; margin-left: auto; border-radius: 22px 0 0 22px; }
 .ficha-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 2.4rem; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
-.ficha-cifras div { padding: 1.1rem 0 1rem; display: grid; justify-items: start; }
+.ficha-cifras div { padding: 1.1rem 0 1rem; display: grid; justify-items: start; row-gap: .35rem; }   /* el 3 y el 5 bajan de la línea: aire hasta la etiqueta */
 .ficha-cifras div + div { padding-left: 1rem; border-left: 1px solid var(--linea); }
 .ficha-cifras dt { order: 2; font: 400 .72rem/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-suave); }
-.ficha-cifras dd { margin: 0; font: 400 clamp(2.6rem, 6vw, 4rem)/1 var(--f-titular); color: var(--acento-texto); }
+.ficha-cifras dd { margin: 0; font: 400 clamp(2.6rem, 6vw, 4rem)/1 var(--f-titular); font-variant-numeric: lining-nums; color: var(--acento-texto); }
 .servicios { list-style: none; margin: 0 0 2.6rem; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem 1.8rem; }
 .servicios li { display: flex; gap: .85rem; align-items: flex-start; }
 .servicios svg { flex: none; color: var(--acento-texto); margin-top: .1rem; }
