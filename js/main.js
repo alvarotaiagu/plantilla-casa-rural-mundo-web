@@ -48,7 +48,7 @@
       let y;
       if (el.dataset.en != null) {
         const sec = el.closest('.parada');
-        y = sec.getBoundingClientRect().top + scrollY + (+el.dataset.en) * (sec.offsetHeight - vh);
+        y = sec.getBoundingClientRect().top + scrollY + (+el.dataset.en) * Math.max(0, sec.offsetHeight - vh);
       } else y = el.getBoundingClientRect().top + scrollY - vh / 2;
       return { k: +el.dataset.parada, y: Math.max(0, y), el };
     }).sort((a, b) => a.y - b.y);
@@ -63,16 +63,20 @@
     }
     return puntos[puntos.length - 1].k;
   }
-  const hojaEst = $('#estancias .hoja-dentro');
+  const hojas = $$('.hoja-dentro, .motor');   // el papel: las dos hojas y la tarjeta de reservas
   function recorrido(forzar) {
     const s = sDe(scrollY);
     if (forzar || Math.abs(s - sActual) > 1e-4) {
       sActual = s; CORGA.estado.s = s;
       dispatchEvent(new CustomEvent('corga:recorrido', { detail: { s } }));
     }
-    // ¿una hoja tapa la vista? (no se explora ni se ve la hora)
-    const r = hojaEst.getBoundingClientRect();
-    raiz.dataset.zona = r.top < altoVista * .35 && r.bottom > altoVista * .65 ? 'hoja' : 'mundo';
+    // ¿una hoja (estancias, servicios o la tarjeta de reservas) pasa por donde flotan la hora y «Explorar el valle»? Entonces se esconden:
+    // encima del papel pisaban su texto. Las franjas: la de arriba (la hora en el móvil, bajo la cabecera) y la de abajo.
+    const enHoja = hojas.some(h => {
+      const r = h.getBoundingClientRect();
+      return (r.top < 140 && r.bottom > 60) || (r.top < altoVista && r.bottom > altoVista - 90);
+    });
+    raiz.dataset.zona = enHoja ? 'hoja' : 'mundo';
     $('#cabecera').classList.toggle('fija', scrollY > 40);
   }
   let pendiente = false;

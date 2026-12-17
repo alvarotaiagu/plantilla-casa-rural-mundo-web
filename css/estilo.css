@@ -168,13 +168,13 @@ html.explorando main, html.explorando .pie, html.explorando .hora, html.exploran
 .hora {
   position: fixed; z-index: 20; right: var(--margen); bottom: 1.1rem; margin: 0;
   display: flex; gap: .7rem; align-items: center; padding: .45rem .8rem; border-radius: 999px;
-  font: 400 .74rem/1.2 var(--f-mono); letter-spacing: .02em; color: var(--claro);
+  font: 400 .74rem/1.2 var(--f-mono); letter-spacing: .02em; color: var(--claro); white-space: nowrap;
   background: rgb(16 21 26 / .48); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   pointer-events: none;
 }
 .hora-hora { font-weight: 500; }
 .hora span + span::before { content: '·'; margin-right: .7rem; opacity: .6; }
-html[data-zona="hoja"] .hora { opacity: 0; transition: opacity .3s; }
+html[data-zona="hoja"] .hora { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
 
 .explorar { position: fixed; z-index: 35; left: var(--margen); bottom: 1.1rem; display: flex; gap: .6rem; align-items: center; }
 html.revision .explorar { bottom: 8.6rem; }
@@ -360,7 +360,8 @@ html.con-movimiento .foto.abierta img { transform: none; }
 .pie-dentro { max-width: 76rem; margin: 0 auto; }
 .pie-frase { font: 400 clamp(2.4rem, 6vw, 5rem)/1.02 var(--f-titular); max-width: 14em; margin-bottom: 2.4rem; text-shadow: 0 2px 30px rgb(8 10 12 / .6); }
 .pie-marca { font-family: var(--f-mono); font-size: .8rem; letter-spacing: .08em; color: var(--claro-suave); }
-.pie-legal { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: 1rem 0; font-size: .9rem; }
+.pie-legal { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin: .6rem 0; font-size: .9rem; }
+.pie-legal a { display: inline-flex; align-items: center; min-height: 2.75rem; }   /* 44 px para el dedo */
 .pie-ign, .pie-demo { font-size: .8rem; color: var(--claro-suave); max-width: 52rem; }
 
 /* ---------- cookies ---------- */
@@ -415,9 +416,29 @@ html.con-movimiento [data-partir].visto .let { transform: none; }
 @media (max-width: 760px) {
   .pegado { align-items: flex-end; padding-bottom: 5.5rem; }
   .parada--entorno .bloque-texto, .parada--casa .bloque-texto { margin: 0; max-width: none; }
+  /* El entorno no cabe en una pantalla de móvil (título, estaciones, texto y distancias): pegado con alto fijo y
+     flex-end, lo que sobra se salía por ARRIBA y se montaba sobre la hoja de estancias. En el móvil fluye normal,
+     con el valle a la vista antes del texto. */
+  .parada--entorno { height: auto; padding-top: 18rem; }
+  .parada--entorno .pegado { position: relative; height: auto; align-items: flex-start; padding-top: 0; padding-bottom: 4rem; }
   .llegada-frase { padding: 30svh 0 38svh; }
-  .hora { left: var(--margen); right: auto; bottom: auto; top: 4.6rem; }
+  /* en el móvil la hora es una franja pegada bajo la cabecera, con su mismo fondo: el texto pasa por debajo como
+     pasa bajo la cabecera. Antes era una píldora flotante que se partía en dos líneas encima del texto. Sin la
+     fecha, que no cabe en una línea. */
+  .hora {
+    top: 4.25rem; left: 0; right: 0; bottom: auto; justify-content: center; border-radius: 0;
+    padding: .4rem var(--margen); font-size: .7rem; pointer-events: auto;
+    background: rgb(16 21 26 / .55); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 1px 0 rgb(255 255 255 / .06);
+  }
+  .hora .hora-dia { display: none; }
+  .hora .hora-dia + span::before { content: none; }
   .bloque-texto::before { inset: -14% -30%; }
+}
+/* móvil bajito (320×640): el texto de la casa no cabe en la pantalla pegada y, con flex-end, crecía hacia arriba
+   hasta pisar la frase de la llegada. Ahí fluye normal: se lee al entrar y la casa sigue girando detrás. */
+@media (max-width: 760px) and (max-height: 700px) {
+  .parada--casa .pegado { position: relative; height: auto; align-items: flex-start; }
 }
 
 /* ---------- páginas sueltas (legales y 404) ---------- */
@@ -431,6 +452,7 @@ body.pagina { background: var(--papel); color: var(--tinta); }
 .pagina-texto code { font-family: var(--f-mono); font-size: .88em; background: var(--papel-2); padding: .05em .3em; border-radius: 3px; }
 .tabla { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 1rem 0 1.5rem; }
 .tabla th, .tabla td { text-align: left; padding: .5rem .4rem; border-bottom: 1px solid var(--linea); vertical-align: top; }
+.tabla th { white-space: nowrap; }
 .pagina-pie { border-top: 1px solid var(--linea); padding: 1.6rem var(--margen); font-size: .85rem; color: var(--tinta-suave); }
 .pagina-pie a { color: var(--acento-texto); }
 @media (max-width: 560px) { .tabla { display: block; overflow-x: auto; } }
