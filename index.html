@@ -25,6 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="css/estilo.css?v=1">
+<link rel="stylesheet" href="css/dentro.css?v=1">
 <script>
   /* Bloqueante y corto: estado antes del primer pintado. */
   (function () {
@@ -162,6 +163,8 @@
         <h2 class="titular" id="estancias-tit" data-partir>Dentro, la piedra se ve y la madera se toca.</h2>
         <p class="aviso-ejemplo" role="note"><b>Fotografías de ejemplo.</b> Son de archivo (Pexels) y no retratan ninguna casa real; en la web de una casa de verdad van sus fotos.</p>
       </header>
+      <!-- La casa por dentro en 3D (js/dentro/): la monta arranque.js si hay WebGL; si no, se queda escondida y manda la galería -->
+      <figure id="dentro" hidden></figure>
       <div class="estancias">
         <nav class="estancias-indice" aria-label="Estancias">
           <ol>
@@ -395,6 +398,7 @@
 </svg>
 
 <script src="js/config.js?v=1"></script>
+<script type="module" src="js/dentro/arranque.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>

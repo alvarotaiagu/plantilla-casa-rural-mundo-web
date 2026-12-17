@@ -54,6 +54,9 @@ lee la hoja de estancias hay dos marcadores `3` seguidos: el mundo se queda quie
 | `js/mundo/entorno.js` | Árboles, cepas, muros de bancal y camino; colores por estación. |
 | `js/mundo/planb.js` | Plan B 2D: horizonte real desde el patio + cielo; fachada 2D que se construye. |
 | `js/mundo/sol.js`, `luz.js` | Sol y luna reales (SunCalc) y la tabla de luz por altura del sol (las comparten 3D y 2D). |
+| `js/dentro/` | **La casa por dentro** (en la hoja de estancias): «la hoja corta la casa». `arranque.js` (ligero, decide 3D o nada), `modelo.js` (piezas, sin Three; medidas y huecos de `casa-modelo.js`), `escena.js` (Three). Tocar una estancia lleva a su ficha. |
+| `data/dentro.json` | El reparto por dentro (inventado, casa ficticia): estancias con su ficha, tabiques, escaleras, muebles. En una casa real, solo cambia esto. |
+| `scripts/dentro-prueba.mjs`, `dentro-previa.mjs` | Prueba en Node con renderer falso (toques, paradas, Sobria…) y vista previa por software (PNG sin WebGL). |
 | `scripts/terreno.py` | Baja MDT05 y PNOA del IGN y genera todo `img/terreno/`. |
 | `scripts/quitar-mando.mjs` | Quita el mando de maqueta (comprobado). |
 | `verificar.mjs` | Pruebas (sin pintar el 3D). |

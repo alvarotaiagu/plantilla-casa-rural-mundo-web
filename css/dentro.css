@@ -1,0 +1,127 @@
+/* ------------------------------------------------------------------
+   Casa da Corga · «La casa por dentro» (js/dentro/). Va dentro de la hoja de las estancias, sobre el papel:
+   la escena 3D no tiene fondo y la hoja de papel de la escena es del mismo --papel, así que la casa sale de la página.
+   La figura #dentro viene con `hidden`; js/dentro/arranque.js la enseña cuando hay WebGL y la monta de una de dos formas:
+   - .dentro-pista: la figura se alarga (alto fijado por JS en px) y el escenario se queda pegado bajo la cabecera
+     mientras la hoja corta la casa con el scroll.
+   - .dentro-quieto (Sobria, movimiento reducido o sin sticky posible): un lienzo de proporción fija y cuatro botones.
+   Alturas siempre en px desde JS o por proporción: nada de vh/svh.
+   ------------------------------------------------------------------ */
+#dentro { margin: 0 0 clamp(2.5rem, 6vw, 4.5rem); }
+#dentro[hidden] { display: none; }
+
+.dentro-escenario {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: .9rem;
+}
+.dentro-pista .dentro-escenario {
+  position: sticky;
+  top: var(--dentro-arriba, 5rem);
+  height: var(--dentro-alto, 560px);
+}
+
+/* ---------- las cuatro paradas ---------- */
+.dentro-cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; }
+.dentro-niveles {
+  display: inline-flex; padding: .25rem; gap: .2rem;
+  border: 1px solid var(--linea); border-radius: 999px;
+  background: var(--papel-2);
+}
+.dentro-nivel {
+  display: inline-flex; align-items: center; gap: .45rem;
+  min-height: 2.5rem; padding: .3rem .95rem .3rem .4rem;
+  border: 0; border-radius: 999px; background: transparent; color: var(--tinta);
+  font: 500 .9rem/1 var(--f-texto); cursor: pointer; white-space: nowrap;
+  transition: background-color .25s, color .25s;
+}
+.dentro-nivel-n {
+  display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  font: 400 .78rem/1 var(--f-mono); background: rgb(29 32 35 / .08);
+}
+.dentro-nivel:hover:not(:disabled) { background: rgb(29 32 35 / .07); }
+.dentro-nivel[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+.dentro-nivel[aria-pressed="true"] .dentro-nivel-n { background: var(--acento); color: var(--sobre-acento); }
+.dentro-nivel:disabled { opacity: .55; cursor: default; }
+.dentro-mira { margin: 0; max-width: 62ch; font-size: .95rem; line-height: 1.4; color: var(--tinta-suave); }
+
+/* ---------- el lienzo y sus rótulos ---------- */
+.dentro-lienzo { position: relative; min-height: 0; overflow: clip; }
+.dentro-quieto .dentro-lienzo { aspect-ratio: 16 / 10; }
+.dentro-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  touch-action: pan-y;              /* arriba y abajo, la página; a los lados, la casa gira */
+  cursor: grab;
+}
+.girando .dentro-canvas { cursor: grabbing; }
+.dentro-rotulos { position: absolute; inset: 0; pointer-events: none; }
+.dentro-rotulo {
+  position: absolute; left: 0; top: 0;
+  display: inline-flex; align-items: center; gap: .4rem;
+  min-height: 2.25rem; padding: .35rem .8rem .35rem .6rem;
+  border: 1px solid rgb(243 238 228 / .25); border-radius: 999px;
+  background: var(--tinta); color: var(--papel);
+  font: 500 .86rem/1.1 var(--f-texto); white-space: nowrap;
+  pointer-events: auto; cursor: pointer;
+  box-shadow: 0 6px 16px -8px rgb(29 32 35 / .55);
+  transition: background-color .2s, color .2s;
+}
+.dentro-rotulo[hidden] { display: none; }
+.dentro-rotulo-n { display: none; }
+.dentro-rotulo-punto { width: .55rem; height: .55rem; border-radius: 50%; background: var(--acento-claro); flex: none; }
+.dentro-rotulo:hover, .dentro-rotulo.es-activo { background: var(--acento); color: var(--sobre-acento); border-color: var(--acento); }
+.dentro-rotulo:hover .dentro-rotulo-punto, .dentro-rotulo.es-activo .dentro-rotulo-punto { background: var(--sobre-acento); }
+/* lienzo estrecho (móvil): el rótulo es un número sobre la estancia; el nombre va en la leyenda de encima */
+.es-compacto .dentro-rotulo { justify-content: center; width: 1.85rem; height: 1.85rem; min-height: 0; padding: 0; border-radius: 50%; border-color: var(--papel); background: var(--tinta); color: var(--papel); font: 400 .85rem/1 var(--f-mono); }
+.es-compacto .dentro-rotulo-punto, .es-compacto .dentro-rotulo-txt { display: none; }
+.es-compacto .dentro-rotulo-n { display: block; }
+.dentro-mira.es-leyenda { display: flex; flex-wrap: wrap; gap: .35rem .4rem; max-width: none; }
+.dentro-chip {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem; padding: .15rem .65rem .15rem .2rem;
+  border: 1px solid var(--linea); border-radius: 999px; background: var(--papel); color: var(--tinta);
+  font: 500 .82rem/1.1 var(--f-texto); cursor: pointer; white-space: nowrap;
+}
+.dentro-chip b { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--tinta); color: var(--papel); font: 400 .78rem/1 var(--f-mono); }
+.dentro-chip:hover { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.dentro-chip:hover b { background: var(--acento); color: var(--sobre-acento); }
+
+.dentro-carga {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .8rem;
+  margin: 0; font: 400 .8rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-suave);
+}
+.dentro-carga-hoja {
+  width: 7rem; height: 2px; background: var(--tinta-suave);
+  transform-origin: left center; animation: dentro-traza 1.6s cubic-bezier(.7, 0, .2, 1) infinite alternate;
+}
+@keyframes dentro-traza { from { transform: scaleX(.1); } to { transform: scaleX(1); } }
+.dentro-fps { position: absolute; left: .5rem; top: .5rem; padding: .2rem .4rem; font: 12px/1.2 ui-monospace, monospace; background: rgb(0 0 0 / .6); color: #fff; }
+
+/* ---------- el pie: el aviso, el gesto y qué es de la casa del valle ---------- */
+.dentro-pie { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.6rem; font-size: .88rem; line-height: 1.45; color: var(--tinta-suave); }
+.dentro-pie p { margin: 0; }
+.dentro-aviso strong { color: var(--tinta); font-weight: 500; }
+.dentro-que summary { cursor: pointer; color: var(--acento-texto); text-decoration: underline; text-underline-offset: .2em; }
+.dentro-que ul { margin: .7rem 0 0; padding: 0; list-style: none; display: grid; gap: .55rem; max-width: 75ch; }
+.dentro-que li b { display: inline-block; margin-right: .35rem; padding: .1rem .45rem; border-radius: 3px; font: 500 .68rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; background: var(--papel-2); color: var(--tinta); }
+.dentro-que li.es-supuesto b { background: var(--tinta); color: var(--papel); }
+/* en la pista el escenario tiene alto fijo: la lista se abre encima del lienzo, no lo empuja */
+.dentro-pista .dentro-que[open] ul {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + .5rem); z-index: 3;
+  max-height: min(26rem, calc(var(--dentro-alto, 560px) - 9rem)); overflow: auto;
+  padding: 1rem 1.1rem; border-radius: 6px; background: var(--papel); border: 1px solid var(--linea); box-shadow: 0 18px 40px -18px rgb(29 32 35 / .4);
+}
+
+@media (max-width: 700px) {
+  .dentro-escenario { gap: .6rem; }
+  .dentro-quieto .dentro-lienzo { aspect-ratio: 4 / 5; }
+  .dentro-niveles { width: 100%; }
+  .dentro-nivel { flex: 1 1 0; justify-content: center; flex-direction: column; gap: .2rem; padding: .3rem .2rem; font-size: .74rem; white-space: normal; text-align: center; line-height: 1.1; border-radius: 1rem; }
+  .dentro-nivel-n { width: 1.4rem; height: 1.4rem; font-size: .7rem; }
+  .dentro-mira { font-size: .86rem; }
+  .dentro-gesto { display: none; }          /* lo dice ya la entradilla de la hoja */
+  .dentro-rotulo { font-size: .8rem; min-height: 2rem; padding: .3rem .65rem .3rem .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dentro-carga-hoja { animation: none; }
+  .dentro-nivel, .dentro-rotulo { transition: none; }
+}

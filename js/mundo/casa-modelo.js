@@ -29,6 +29,33 @@ export const MEDIDAS = {
   portal: [-6.2, -3.4],                  // hueco del muro del patio (al suroeste, por donde llega el camino)
 };
 
+/** puertas y ventanas de cada cara (u en metros desde la esquina `o` de la cara, y desde el patio). Las usa
+    también js/dentro/modelo.js (la casa por dentro): así las dos casas tienen los mismos huecos. */
+export const HUECOS = {
+  S: [
+    { u0: 2.0, u1: 3.1, y0: 0, y1: 2.2, tipo: 'puerta' },
+    { u0: 4.7, u1: 5.6, y0: .95, y1: 2.05, tipo: 'ventana' },
+    { u0: 8.1, u1: 9.0, y0: .95, y1: 2.05, tipo: 'ventana' },
+    { u0: 2.3, u1: 3.2, y0: 3.05, y1: 5.15, tipo: 'balcon' },
+    { u0: 5.6, u1: 6.5, y0: 3.05, y1: 5.15, tipo: 'balcon' },
+    { u0: 8.7, u1: 9.5, y0: 3.6, y1: 4.9, tipo: 'ventana' },
+  ],
+  N: [
+    { u0: 3.0, u1: 3.7, y0: 3.6, y1: 4.5, tipo: 'ventana' },
+    { u0: 7.6, u1: 8.3, y0: 3.6, y1: 4.5, tipo: 'ventana' },
+    { u0: 5.1, u1: 5.7, y0: 1.2, y1: 1.9, tipo: 'ventana' },
+  ],
+  E: [
+    { u0: 3.0, u1: 3.8, y0: 1.0, y1: 2.0, tipo: 'ventana' },
+    { u0: 3.0, u1: 3.8, y0: 3.6, y1: 4.6, tipo: 'ventana' },
+    { u0: 3.75, u1: 4.25, y0: 6.3, y1: 6.85, tipo: 'ventana' },
+  ],
+  O: [
+    { u0: 4.0, u1: 5.0, y0: 0, y1: 2.1, tipo: 'puerta' },
+    { u0: 3.4, u1: 4.2, y0: 3.6, y1: 4.6, tipo: 'ventana' },
+  ],
+};
+
 const LOUSA = [0x7a7064, 0x6b665e, 0x857a6b, 0x5e5953, 0x8f8473, 0x70624f, 0x655b4e, 0x7f776c];
 const GRANITO = [0xa9a395, 0xb2ab9c, 0x9f998b, 0xb9b2a2];
 const PIZARRA = [0x3a3f47, 0x444a52, 0x33373e, 0x4b4f57, 0x3f444b];
@@ -49,31 +76,13 @@ export function modelo(semilla = 1887) {
   const gablete = u => M.alero + (4 - Math.abs(u - 4)) * T30;
   const caras = [
     { id: 'S', o: [M.x0, M.zS], d: [1, 0], n: [0, 1], L: 12, par: 0, techo: () => M.alero,
-      huecos: [
-        { u0: 2.0, u1: 3.1, y0: 0, y1: 2.2, tipo: 'puerta' },
-        { u0: 4.7, u1: 5.6, y0: .95, y1: 2.05, tipo: 'ventana' },
-        { u0: 8.1, u1: 9.0, y0: .95, y1: 2.05, tipo: 'ventana' },
-        { u0: 2.3, u1: 3.2, y0: 3.05, y1: 5.15, tipo: 'balcon' },
-        { u0: 5.6, u1: 6.5, y0: 3.05, y1: 5.15, tipo: 'balcon' },
-        { u0: 8.7, u1: 9.5, y0: 3.6, y1: 4.9, tipo: 'ventana' },
-      ] },
+      huecos: HUECOS.S.map(h => ({ ...h })) },
     { id: 'N', o: [M.x1, M.zN], d: [-1, 0], n: [0, -1], L: 12, par: 0, techo: () => M.alero,
-      huecos: [
-        { u0: 3.0, u1: 3.7, y0: 3.6, y1: 4.5, tipo: 'ventana' },
-        { u0: 7.6, u1: 8.3, y0: 3.6, y1: 4.5, tipo: 'ventana' },
-        { u0: 5.1, u1: 5.7, y0: 1.2, y1: 1.9, tipo: 'ventana' },
-      ] },
+      huecos: HUECOS.N.map(h => ({ ...h })) },
     { id: 'E', o: [M.x1, M.zS], d: [0, -1], n: [1, 0], L: 8, par: 1, techo: gablete,
-      huecos: [
-        { u0: 3.0, u1: 3.8, y0: 1.0, y1: 2.0, tipo: 'ventana' },
-        { u0: 3.0, u1: 3.8, y0: 3.6, y1: 4.6, tipo: 'ventana' },
-        { u0: 3.75, u1: 4.25, y0: 6.3, y1: 6.85, tipo: 'ventana' },
-      ] },
+      huecos: HUECOS.E.map(h => ({ ...h })) },
     { id: 'O', o: [M.x0, M.zN], d: [0, 1], n: [-1, 0], L: 8, par: 1, techo: gablete,
-      huecos: [
-        { u0: 4.0, u1: 5.0, y0: 0, y1: 2.1, tipo: 'puerta' },
-        { u0: 3.4, u1: 4.2, y0: 3.6, y1: 4.6, tipo: 'ventana' },
-      ] },
+      huecos: HUECOS.O.map(h => ({ ...h })) },
   ];
 
   const enMundo = (c, u, hacia) => [c.o[0] + c.d[0] * u + c.n[0] * hacia, c.o[1] + c.d[1] * u + c.n[1] * hacia];

@@ -52,6 +52,8 @@ try {
     await p.waitForFunction(() => document.documentElement.classList.contains('sin-3d'), null, { timeout: 5000 });
     ok(await p.evaluate(() => document.getElementById('mundo').dataset.motivo), 'sin WebGL o con movimiento reducido cae al plan B', await p.evaluate(() => document.getElementById('mundo').dataset.motivo));
     ok(await p.evaluate(() => !document.querySelector('canvas.mundo-lienzo')), 'no se crea el lienzo 3D');
+    // la casa por dentro (js/dentro/): sin WebGL la figura se queda escondida y manda la galería; el 3D no se pinta aquí
+    ok(await p.evaluate(() => { const f = document.getElementById('dentro'); return !!f && f.hidden && f.dataset.motivo === 'sin-webgl' && !f.querySelector('canvas'); }), 'la casa por dentro: sin WebGL se queda escondida (motivo sin-webgl) y no crea lienzo');
     await p.waitForSelector('#plan-b svg path', { timeout: 5000 });
     ok(await p.$$eval('#plan-b svg path', ps => ps.length >= 3), 'plan B: tres crestas del horizonte real');
     const cieloArriba = await p.evaluate(() => getComputedStyle(document.getElementById('plan-b')).getPropertyValue('--pb-cen'));
